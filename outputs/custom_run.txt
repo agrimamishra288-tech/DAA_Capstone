@@ -1,0 +1,79 @@
+MINI-COURIER PLANNER - DELIVERY PLAN
+==========================================================================
+Dataset          : my_dataset
+Depot            : D0 (Central Depot)
+Vehicle capacity : 40.0 kg
+Parcels          : 12    Delivery points: 12
+
+STEP 1 - PARCEL PRIORITIZATION (merge sort, O(n log n))
+--------------------------------------------------------------------------
+Rank  Parcel   Customer     Weight  Priority   Deadline
+   1  P001     C01            4.5         5      4.0 h
+   2  P009     C09            8.0         5      5.0 h
+   3  P004     C04            9.5         5      6.0 h
+   4  P012     C12            4.0         4      7.0 h
+   5  P007     C07            3.0         4      8.0 h
+   6  P002     C02            7.0         4     10.0 h
+   7  P006     C06           12.0         3     12.0 h
+   8  P011     C11           10.0         3     20.0 h
+   9  P003     C03            2.0         3     24.0 h
+  10  P010     C10            1.5         2     30.0 h
+  11  P005     C05            5.5         2     36.0 h
+  12  P008     C08            6.5         1     48.0 h
+Key: deadline ascending, then priority descending. Comparisons: 31. Time: 0.024 ms
+
+STEP 2 - PACKING PLAN (0/1 knapsack DP)
+--------------------------------------------------------------------------
+Capacity 40.0 kg | selected 8 of 12 parcels | load 39.5 kg (98.8%) | total value 320
+Value rule: value = priority x 10; capacity unit = 0.1 kg
+Parcel   Customer     Weight  Priority   Deadline  Value
+P001     C01            4.5         5      4.0 h     50
+P009     C09            8.0         5      5.0 h     50
+P004     C04            9.5         5      6.0 h     50
+P012     C12            4.0         4      7.0 h     40
+P007     C07            3.0         4      8.0 h     40
+P002     C02            7.0         4     10.0 h     40
+P003     C03            2.0         3     24.0 h     30
+P010     C10            1.5         2     30.0 h     20
+DP table evidence: C:\Users\agrim\OneDrive\Documents\DAA_Capstone\outputs\dp_table_custom.txt
+Time: 0.511 ms
+
+STEP 3 - ROUTE MAKER AND GRAPH PROCESSING
+--------------------------------------------------------------------------
+Dijkstra shortest paths from the depot:
+Node   Name                   Distance  Path
+C01    Sector 14 Market         2.4 km  D0 -> C01
+C02    Civil Lines              3.1 km  D0 -> C02
+C03    Rajendra Park            5.0 km  D0 -> C03
+C04    Gurgaon Village          5.3 km  D0 -> C02 -> C04
+C05    Sector 5                 5.8 km  D0 -> C01 -> C05
+C06    Sector 9                 6.1 km  D0 -> C02 -> C06
+C07    Sadar Bazaar             8.9 km  D0 -> C02 -> C06 -> C07
+C08    DLF Phase 1              8.9 km  D0 -> C02 -> C04 -> C08
+C09    Sector 22               10.0 km  D0 -> C01 -> C05 -> C09
+C10    Sector 23               10.0 km  D0 -> C02 -> C06 -> C10
+C11    Palam Vihar             12.1 km  D0 -> C02 -> C06 -> C07 -> C11
+C12    Sushant Lok             13.3 km  D0 -> C02 -> C04 -> C08 -> C12
+
+Nearest-neighbour tour over 8 selected customer(s):
+  D0 -> C01 -> C02 -> C04 -> C03 -> C07 -> C09 -> C10 -> C12 -> D0
+Total route length: 37.4 km
+Leg detail (each leg uses the Dijkstra shortest path):
+   1. D0 -> C01    2.4 km   via D0 -> C01
+   2. C01 -> C02    1.8 km   via C01 -> C02
+   3. C02 -> C04    2.2 km   via C02 -> C04
+   4. C04 -> C03    2.0 km   via C04 -> C03
+   5. C03 -> C07    4.1 km   via C03 -> C07
+   6. C07 -> C09    4.8 km   via C07 -> C08 -> C09
+   7. C09 -> C10    1.6 km   via C09 -> C10
+   8. C10 -> C12    5.2 km   via C10 -> C11 -> C12
+   9. C12 -> D0   13.3 km   via C12 -> C08 -> C04 -> C02 -> D0
+Time: 0.033 ms (depot Dijkstra), 0.159 ms (route incl. per-stop Dijkstra)
+
+STEP 4 - RUNTIME OF MAJOR STEPS
+--------------------------------------------------------------------------
+merge sort  :     0.024 ms
+knapsack DP :     0.511 ms
+dijkstra    :     0.033 ms
+nn route    :     0.159 ms
+total       :     0.732 ms
