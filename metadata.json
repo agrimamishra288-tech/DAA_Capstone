@@ -1,0 +1,5 @@
+{
+  "name": "Mini-Courier Planner",
+  "description": "Dynamic DAA Capstone workbench for parcel prioritization (merge sort), 0/1 knapsack DP packing, Dijkstra shortest paths, nearest-neighbour routing, and performance benchmarking.",
+  "requestFramePermissions": []
+}
